@@ -68,6 +68,16 @@
 
     <p>Flash Compatibility Testing Platform</p>
 
+        <div style="margin: 15px auto;">
+        <label for="swf-selector">테스트 SWF 선택: </label>
+        <select id="swf-selector" style="padding: 8px 12px; font-size: 16px; border-radius: 8px; background: #252d3b; color: white; border: 1px solid #70c5ff;">
+            <option value="sound.swf">sound.swf (사운드 테스트)</option>
+            <option value="button_hittest.swf">button_hittest.swf (터치 판정)</option>
+            <option value="key_input_location.swf">key_input_location.swf (키 입력)</option>
+            
+        </select>
+    </div>
+
     <div class="game-screen" id="game-screen">
         <p id="status-text">SWF Game Loading Area</p>
     </div>
@@ -89,9 +99,10 @@
             letterbox: "on"
         };
 
-        window.addEventListener("DOMContentLoaded", () => {
+         window.addEventListener("DOMContentLoaded", () => {
             const screen = document.getElementById("game-screen");
             const statusText = document.getElementById("status-text");
+            const selector = document.getElementById("swf-selector");
 
             if (!window.RufflePlayer || !window.RufflePlayer.newest) {
                 statusText.textContent = "Ruffle 로드 실패: ./js/ruffle/ruffle.js 경로 확인";
@@ -104,13 +115,21 @@
             player.style.width = "100%";
             player.style.height = "100%";
 
-            const params = new URLSearchParams(window.location.search);
-            const swfFile = params.get("swf") || "game.swf"; 
-
             screen.innerHTML = "";
             screen.appendChild(player);
-            player.load(`./assets/${swfFile}`).catch((err) => {
-                screen.innerHTML = `<p>SWF 로드 실패 (${swfFile}): ${err}</p>`;
+
+            function loadSwf(fileName) {
+                player.load(`./assets/${fileName}`).catch((err) => {
+                    screen.innerHTML = `<p>SWF 로드 실패 (${fileName}): ${err}</p>`;
+                });
+            }
+
+            // 처음 접속 시 드롭다운 첫 번째 항목 자동 실행
+            loadSwf(selector.value);
+
+            // 드롭다운 변경 시 즉시 다른 SWF 실행
+            selector.addEventListener("change", (e) => {
+                loadSwf(e.target.value);
             });
         });
     </script>
