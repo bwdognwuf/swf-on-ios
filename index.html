@@ -100,13 +100,17 @@
 
             const ruffle = window.RufflePlayer.newest();
             const player = ruffle.createPlayer();
+            player.style.display = "block";
             player.style.width = "100%";
             player.style.height = "100%";
 
+            const params = new URLSearchParams(window.location.search);
+            const swfFile = params.get("swf") || "game.swf"; 
+
             screen.innerHTML = "";
             screen.appendChild(player);
-            player.load("./assets/game.swf").catch((err) => {
-                screen.innerHTML = `<p>SWF 로드 실패: ${err}</p>`;
+            player.load(`./assets/${swfFile}`).catch((err) => {
+                screen.innerHTML = `<p>SWF 로드 실패 (${swfFile}): ${err}</p>`;
             });
         });
     </script>
