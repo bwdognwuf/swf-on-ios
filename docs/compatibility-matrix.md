@@ -16,8 +16,8 @@
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | sound.swf (AVM1 / 오디오 호출) | Safari Tab | ✅ Pass | ⚠️ Partial | ✅ Pass | ✅ Pass | ✅ Pass | 빨간 사각형 1프레임 정상 출력. 단위 테스트 특성상 루프 오디오가 없어 시각적 출력 및 Ruffle 에러 미발생으로 로드 검증 |
 | sound.swf (AVM1 / 오디오 호출) | Standalone PWA | ✅ Pass | ⚠️ Partial | ✅ Pass | ✅ Pass | ✅ Pass | 주소창 없는 전체 화면에서 정상 구동. 오디오 컨텍스트 에러 없음 |
-| button_hittest.swf (AVM1 / 터치 좌표) | Safari Tab | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass | 도형 렌더링 및 캔버스 직접 터치 좌표(hitTest) 밀림 없이 정상 반응. 터치 확인 - 클릭 후 자체 팝업 메뉴로 확인 |
-| button_hittest.swf (AVM1 / 터치 좌표) | Standalone PWA | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass | 레터박스 비율 유지 상태에서 터치 좌표 및 하단 가상 패드 정상 동작 |
+| button_hittest.swf (AVM1 / 터치 좌표) | Safari Tab | ✅ Pass | N/A | ✅ Pass | ✅ Pass | ✅ Pass | 도형 렌더링 및 캔버스 직접 터치 좌표(hitTest) 밀림 없이 정상 반응. 터치 확인 - 클릭 후 자체 팝업 메뉴로 확인 |
+| button_hittest.swf (AVM1 / 터치 좌표) | Standalone PWA | ✅ Pass | N/A | ✅ Pass | ✅ Pass | ✅ Pass | 레터박스 비율 유지 상태에서 터치 좌표 및 하단 가상 패드 정상 동작 |
 | key_input_location.swf (AVM2 / 키 이벤트) | Safari Tab | ✅ Pass | N/A | ✅ Pass | ✅ Pass | ✅ Pass | Headless 단위 테스트 SWF 특성상 캔버스는 흰 화면 유지. 하단 Pressed Keys 로그로 키 전달 및 멀티터치(+) 검증 |
 | key_input_location.swf (AVM2 / 키 이벤트) | Standalone PWA | ✅ Pass | N/A | ✅ Pass | ✅ Pass | ✅ Pass | setPointerCapture 적용으로 버튼 슬라이드 해제 시 Sticky Key(무한 입력) 미발생 확인 |
 
