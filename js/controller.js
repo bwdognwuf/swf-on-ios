@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const controller = document.getElementById("controller");
     const buttons = controller ? controller.querySelectorAll("button") : [];
 
-    // 1. QA 디버그용 상태 표시창 자동 생성 (버튼 아래에 현재 눌린 키 실시간 표시)
+    // 1. QA 디버그용 상태 표시창 생성
     const debugDisplay = document.createElement("div");
     debugDisplay.id = "key-debug-log";
     debugDisplay.style.marginTop = "15px";
@@ -18,20 +18,20 @@ document.addEventListener("DOMContentLoaded", () => {
         controller.after(debugDisplay);
     }
 
-    // 현재 눌려 있는 키들을 추적하는 Set (멀티터치 동시 입력 확인용)
-    const activeKeys = new Set();
+    // 현재 눌린 키(key -> code 매핑) 추적
+    const activeKeys = new Map();
 
     function updateDebugDisplay() {
         if (activeKeys.size === 0) {
             debugDisplay.textContent = "Pressed Keys: None";
             debugDisplay.style.color = "#a3b8cc";
         } else {
-            debugDisplay.textContent = `Pressed Keys: ${Array.from(activeKeys).join(" + ")}`;
+            debugDisplay.textContent = `Pressed Keys: ${Array.from(activeKeys.keys()).join(" + ")}`;
             debugDisplay.style.color = "#70c5ff";
         }
     }
 
-    // 2. Ruffle 플레이어 및 브라우저 전체에 KeyboardEvent 전달
+    // 2. Ruffle 및 브라우저 전역으로 KeyboardEvent 전송
     function dispatchKey(type, key, code) {
         const player = document.querySelector("ruffle-player");
         const keyCodeMap = {
@@ -53,7 +53,6 @@ document.addEventListener("DOMContentLoaded", () => {
             cancelable: true
         };
 
-        // Ruffle 요소가 포커스를 잃지 않도록 포커스 유지 후 이벤트 전송
         if (player) {
             player.focus();
             player.dispatchEvent(new KeyboardEvent(type, eventInit));
@@ -62,19 +61,43 @@ document.addEventListener("DOMContentLoaded", () => {
         document.dispatchEvent(new KeyboardEvent(type, eventInit));
     }
 
-    // 3. 각 가상 패드 버튼에 포인터(터치/마우스) 이벤트 바인딩
+    // 3. 모든 눌린 키 강제 초기화 (화면 잠금, 앱 전환, 인터럽트 발생 시 키 고착 방지)
+    function releaseAllKeys() {
+        if (activeKeys.size === 0) return;
+
+        activeKeys.forEach((code, key) => {
+            dispatchKey("keyup", key, code);
+        });
+        activeKeys.clear();
+
+        buttons.forEach((btn) => {
+            btn.style.transform = "scale(1)";
+            btn.style.background = "#70c5ff";
+        });
+
+        updateDebugDisplay();
+    }
+
+    // 4. 각 버튼별 포인터 캡처 및 터치 간섭 차단 바인딩
     buttons.forEach((btn) => {
         const key = btn.dataset.key;
         const code = btn.dataset.code;
 
-        // 버튼을 눌렀을 때 (keydown)
+        // 길게 누를 때 iOS 컨텍스트 메뉴(돋보기/복사 팝업) 차단
+        btn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        // 더블탭 줌 차단
+        btn.addEventListener("touchstart", (e) => {
+            if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+
+        // 눌렀을 때 (포인터 캡처 시작: 버튼 밖으로 손가락이 미끄러져도 입력 유지)
         btn.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
-            // 멀티터치 시 손가락이 버튼 영역을 살짝 벗어나도 떼는 순간(pointerup)을 놓치지 않도록 캡처
+            if (e.cancelable) e.preventDefault();
             btn.setPointerCapture(e.pointerId);
 
             if (!activeKeys.has(key)) {
-                activeKeys.add(key);
+                activeKeys.set(key, code);
                 btn.style.transform = "scale(0.94)";
                 btn.style.background = "#4ea8de";
                 dispatchKey("keydown", key, code);
@@ -82,9 +105,9 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        // 버튼에서 손가락/마우스를 뗐을 때 (keyup)
+        // 뗐을 때 또는 OS 제스처로 취소되었을 때
         const releaseKey = (e) => {
-            if (btn.hasPointerCapture(e.pointerId)) {
+            if (e.pointerId !== undefined && btn.hasPointerCapture(e.pointerId)) {
                 btn.releasePointerCapture(e.pointerId);
             }
 
@@ -101,5 +124,12 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener("pointercancel", releaseKey);
         btn.addEventListener("lostpointercapture", releaseKey);
     });
-});
 
+    // 5. 백그라운드 전환 / 화면 잠금 / 탭 이동 시 잔류 키 일괄 해제
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            releaseAllKeys();
+        }
+    });
+    window.addEventListener("blur", releaseAllKeys);
+});
